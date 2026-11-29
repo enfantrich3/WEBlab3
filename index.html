@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2048</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="title">2048</h1>
+            <div class="score-box">
+                <span class="score-label">Счёт</span>
+                <span class="score-value" id="score">0</span>
+            </div>
+        </header>
+
+        <div class="buttons">
+            <button class="btn" id="new-game-btn">Начать заново</button>
+            <button class="btn" id="undo-btn">Отмена хода</button>
+            <button class="btn" id="leaders-btn">Рекорды</button>
+        </div>
+
+        <div class="board" id="board">
+            <div class="game-over hidden" id="game-over">
+                <p class="game-over-text" id="game-over-text">Игра окончена!</p>
+                <form class="save-form" id="save-form">
+                    <input type="text" class="name-input" id="name-input" placeholder="Ваше имя" maxlength="20">
+                    <button type="submit" class="btn">Сохранить результат</button>
+                </form>
+                <button class="btn" id="restart-btn">&#8635; Начать заново</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal hidden" id="leaders-modal">
+        <div class="modal-content">
+            <h2 class="modal-title">Таблица лидеров</h2>
+            <table class="leaders-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Имя</th>
+                        <th>Очки</th>
+                        <th>Дата</th>
+                    </tr>
+                </thead>
+                <tbody id="leaders-body"></tbody>
+            </table>
+            <button class="btn" id="close-modal-btn">Закрыть</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
