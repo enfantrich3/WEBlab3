@@ -149,6 +149,32 @@ function undo() {
     prevState = null;
     updateScore();
     updateUndo();
+    saveGame();
+}
+
+function saveGame() {
+    const state = {
+        grid: getValues(),
+        score: score,
+        gameOver: gameOver,
+        prevState: prevState
+    };
+    localStorage.setItem('game2048', JSON.stringify(state));
+}
+
+function loadGame() {
+    const state = JSON.parse(localStorage.getItem('game2048'));
+    if (!state) {
+        newGame();
+        return;
+    }
+    setGrid(state.grid);
+    score = state.score;
+    gameOver = state.gameOver;
+    prevState = state.prevState;
+    updateScore();
+    updateUndo();
+    if (gameOver) showGameOver();
 }
 
 function move(dir) {
@@ -189,6 +215,7 @@ function move(dir) {
         showGameOver();
     }
     updateUndo();
+    saveGame();
 }
 
 document.addEventListener('keydown', e => {
@@ -213,6 +240,7 @@ function newGame() {
     addRandomTiles(Math.floor(Math.random() * 3) + 1);
     updateScore();
     updateUndo();
+    saveGame();
 }
 
 document.getElementById('new-game-btn').addEventListener('click', newGame);
@@ -220,4 +248,4 @@ document.getElementById('restart-btn').addEventListener('click', newGame);
 undoBtn.addEventListener('click', undo);
 
 createBoard();
-newGame();
+loadGame();
