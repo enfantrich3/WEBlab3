@@ -3,9 +3,13 @@ const SIZE = 4;
 const boardEl = document.getElementById('board');
 const gameOverEl = document.getElementById('game-over');
 const scoreEl = document.getElementById('score');
+const gameOverText = document.getElementById('game-over-text');
+const saveForm = document.getElementById('save-form');
+const nameInput = document.getElementById('name-input');
 
 let grid = [];
 let score = 0;
+let gameOver = false;
 
 function createBoard() {
     for (let i = 0; i < SIZE * SIZE; i++) {
@@ -104,7 +108,27 @@ function mergeLine(tiles) {
     return list;
 }
 
+function canMove() {
+    if (getEmptyCells().length > 0) return true;
+    for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+            const value = grid[r][c].value;
+            if (c < SIZE - 1 && grid[r][c + 1].value === value) return true;
+            if (r < SIZE - 1 && grid[r + 1][c].value === value) return true;
+        }
+    }
+    return false;
+}
+
+function showGameOver() {
+    gameOverText.textContent = 'Игра окончена! Ваш счёт: ' + score;
+    saveForm.classList.remove('hidden');
+    nameInput.value = '';
+    gameOverEl.classList.remove('hidden');
+}
+
 function move(dir) {
+    if (gameOver) return;
     const before = JSON.stringify(getValues());
 
     for (let i = 0; i < SIZE; i++) {
@@ -132,6 +156,11 @@ function move(dir) {
 
     addRandomTiles(Math.floor(Math.random() * 2) + 1);
     updateScore();
+
+    if (!canMove()) {
+        gameOver = true;
+        showGameOver();
+    }
 }
 
 document.addEventListener('keydown', e => {
@@ -150,6 +179,8 @@ document.addEventListener('keydown', e => {
 function newGame() {
     clearGrid();
     score = 0;
+    gameOver = false;
+    gameOverEl.classList.add('hidden');
     addRandomTiles(Math.floor(Math.random() * 3) + 1);
     updateScore();
 }
