@@ -6,10 +6,12 @@ const scoreEl = document.getElementById('score');
 const gameOverText = document.getElementById('game-over-text');
 const saveForm = document.getElementById('save-form');
 const nameInput = document.getElementById('name-input');
+const undoBtn = document.getElementById('undo-btn');
 
 let grid = [];
 let score = 0;
 let gameOver = false;
+let prevState = null;
 
 function createBoard() {
     for (let i = 0; i < SIZE * SIZE; i++) {
@@ -127,9 +129,33 @@ function showGameOver() {
     gameOverEl.classList.remove('hidden');
 }
 
+function setGrid(values) {
+    clearGrid();
+    for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+            if (values[r][c]) addTile(r, c, values[r][c]);
+        }
+    }
+}
+
+function updateUndo() {
+    undoBtn.disabled = !prevState || gameOver;
+}
+
+function undo() {
+    if (!prevState || gameOver) return;
+    setGrid(prevState.grid);
+    score = prevState.score;
+    prevState = null;
+    updateScore();
+    updateUndo();
+}
+
 function move(dir) {
     if (gameOver) return;
-    const before = JSON.stringify(getValues());
+    const oldValues = getValues();
+    const oldScore = score;
+    const before = JSON.stringify(oldValues);
 
     for (let i = 0; i < SIZE; i++) {
         const line = getLine(i, dir);
@@ -154,6 +180,7 @@ function move(dir) {
 
     if (JSON.stringify(getValues()) === before) return;
 
+    prevState = { grid: oldValues, score: oldScore };
     addRandomTiles(Math.floor(Math.random() * 2) + 1);
     updateScore();
 
@@ -161,6 +188,7 @@ function move(dir) {
         gameOver = true;
         showGameOver();
     }
+    updateUndo();
 }
 
 document.addEventListener('keydown', e => {
@@ -180,10 +208,16 @@ function newGame() {
     clearGrid();
     score = 0;
     gameOver = false;
+    prevState = null;
     gameOverEl.classList.add('hidden');
     addRandomTiles(Math.floor(Math.random() * 3) + 1);
     updateScore();
+    updateUndo();
 }
+
+document.getElementById('new-game-btn').addEventListener('click', newGame);
+document.getElementById('restart-btn').addEventListener('click', newGame);
+undoBtn.addEventListener('click', undo);
 
 createBoard();
 newGame();
