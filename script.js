@@ -126,6 +126,11 @@ function canMove() {
     return false;
 }
 
+function updateControls() {
+    const hide = gameOver || !leadersModal.classList.contains('hidden');
+    document.body.classList.toggle('no-controls', hide);
+}
+
 function showGameOver() {
     if (recordSaved) {
         gameOverText.textContent = 'Ваш рекорд сохранен';
@@ -136,6 +141,7 @@ function showGameOver() {
         nameInput.value = '';
     }
     gameOverEl.classList.remove('hidden');
+    updateControls();
 }
 
 function setGrid(values) {
@@ -252,6 +258,7 @@ function newGame() {
     recordSaved = false;
     prevState = null;
     gameOverEl.classList.add('hidden');
+    updateControls();
     addRandomTiles(Math.floor(Math.random() * 3) + 1);
     updateScore();
     updateUndo();
@@ -293,10 +300,12 @@ function renderLeaders() {
 function openLeaders() {
     renderLeaders();
     leadersModal.classList.remove('hidden');
+    updateControls();
 }
 
 function closeLeaders() {
     leadersModal.classList.add('hidden');
+    updateControls();
 }
 
 saveForm.addEventListener('submit', e => {
@@ -313,6 +322,10 @@ document.getElementById('leaders-btn').addEventListener('click', openLeaders);
 document.getElementById('close-modal-btn').addEventListener('click', closeLeaders);
 leadersModal.addEventListener('click', e => {
     if (e.target === leadersModal) closeLeaders();
+});
+
+document.querySelectorAll('.control-btn').forEach(btn => {
+    btn.addEventListener('click', () => move(btn.dataset.dir));
 });
 
 document.getElementById('new-game-btn').addEventListener('click', newGame);
