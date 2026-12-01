@@ -7,11 +7,14 @@ const gameOverText = document.getElementById('game-over-text');
 const saveForm = document.getElementById('save-form');
 const nameInput = document.getElementById('name-input');
 const undoBtn = document.getElementById('undo-btn');
+const leadersModal = document.getElementById('leaders-modal');
+const leadersBody = document.getElementById('leaders-body');
 
 let grid = [];
 let score = 0;
 let gameOver = false;
 let prevState = null;
+let recordSaved = false;
 
 function createBoard() {
     for (let i = 0; i < SIZE * SIZE; i++) {
@@ -123,9 +126,14 @@ function canMove() {
 }
 
 function showGameOver() {
-    gameOverText.textContent = 'Игра окончена! Ваш счёт: ' + score;
-    saveForm.classList.remove('hidden');
-    nameInput.value = '';
+    if (recordSaved) {
+        gameOverText.textContent = 'Ваш рекорд сохранен';
+        saveForm.classList.add('hidden');
+    } else {
+        gameOverText.textContent = 'Игра окончена! Ваш счёт: ' + score;
+        saveForm.classList.remove('hidden');
+        nameInput.value = '';
+    }
     gameOverEl.classList.remove('hidden');
 }
 
@@ -157,6 +165,7 @@ function saveGame() {
         grid: getValues(),
         score: score,
         gameOver: gameOver,
+        recordSaved: recordSaved,
         prevState: prevState
     };
     localStorage.setItem('game2048', JSON.stringify(state));
@@ -171,6 +180,7 @@ function loadGame() {
     setGrid(state.grid);
     score = state.score;
     gameOver = state.gameOver;
+    recordSaved = state.recordSaved;
     prevState = state.prevState;
     updateScore();
     updateUndo();
@@ -225,7 +235,7 @@ document.addEventListener('keydown', e => {
         ArrowLeft: 'left',
         ArrowRight: 'right'
     };
-    if (keys[e.key]) {
+    if (keys[e.key] && leadersModal.classList.contains('hidden')) {
         e.preventDefault();
         move(keys[e.key]);
     }
@@ -235,6 +245,7 @@ function newGame() {
     clearGrid();
     score = 0;
     gameOver = false;
+    recordSaved = false;
     prevState = null;
     gameOverEl.classList.add('hidden');
     addRandomTiles(Math.floor(Math.random() * 3) + 1);
@@ -242,6 +253,63 @@ function newGame() {
     updateUndo();
     saveGame();
 }
+
+function getLeaders() {
+    return JSON.parse(localStorage.getItem('leaders2048')) || [];
+}
+
+function saveRecord(name) {
+    const leaders = getLeaders();
+    leaders.push({ name: name, score: score, date: new Date().toISOString() });
+    leaders.sort((a, b) => b.score - a.score);
+    localStorage.setItem('leaders2048', JSON.stringify(leaders.slice(0, 10)));
+}
+
+function renderLeaders() {
+    const leaders = getLeaders();
+    leadersBody.innerHTML = '';
+
+    if (leaders.length === 0) {
+        leadersBody.innerHTML = '<tr><td colspan="4">Пока нет рекордов</td></tr>';
+        return;
+    }
+
+    leaders.forEach((item, i) => {
+        const row = document.createElement('tr');
+        const cells = [i + 1, item.name, item.score, new Date(item.date).toLocaleString('ru-RU')];
+        cells.forEach(text => {
+            const td = document.createElement('td');
+            td.textContent = text;
+            row.appendChild(td);
+        });
+        leadersBody.appendChild(row);
+    });
+}
+
+function openLeaders() {
+    renderLeaders();
+    leadersModal.classList.remove('hidden');
+}
+
+function closeLeaders() {
+    leadersModal.classList.add('hidden');
+}
+
+saveForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = nameInput.value.trim();
+    if (!name) return;
+    saveRecord(name);
+    recordSaved = true;
+    showGameOver();
+    saveGame();
+});
+
+document.getElementById('leaders-btn').addEventListener('click', openLeaders);
+document.getElementById('close-modal-btn').addEventListener('click', closeLeaders);
+leadersModal.addEventListener('click', e => {
+    if (e.target === leadersModal) closeLeaders();
+});
 
 document.getElementById('new-game-btn').addEventListener('click', newGame);
 document.getElementById('restart-btn').addEventListener('click', newGame);
