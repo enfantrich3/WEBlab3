@@ -1,12 +1,14 @@
 # Лабораторная работа №3. Игра 2048
 
-**ФИО:** 
+**ФИО:** Атрашкевич Дарья Дмитриевна, 465067
 
-**Группа:** 
+**Группа:** К3362
 
-**Видеодемонстрация:** 
+**Видеодемонстрация:** https://drive.google.com/file/d/1sVF0-Czsqd81bqHAa7mk1WbC1_TdfLLe/view?usp=share_link
 
-**Деплой:** 
+**Репозиторий:** https://github.com/enfantrich3/WEBlab3
+
+**Деплой:** https://enfantrich3.github.io/WEBlab3/
 
 Веб-версия игры 2048 на чистом HTML, CSS и JavaScript без фреймворков.
 
