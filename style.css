@@ -167,6 +167,8 @@ body {
 .tile-512 .tile-inner { background: #edc850; color: #f9f6f2; font-size: calc(var(--cell) * 0.38); }
 .tile-1024 .tile-inner { background: #edc53f; color: #f9f6f2; font-size: calc(var(--cell) * 0.3); }
 .tile-2048 .tile-inner { background: #edc22e; color: #f9f6f2; font-size: calc(var(--cell) * 0.3); }
+.tile-4096 .tile-inner { background: #a6c94f; color: #f9f6f2; font-size: calc(var(--cell) * 0.3); }
+.tile-8192 .tile-inner { background: #7fb24a; color: #f9f6f2; font-size: calc(var(--cell) * 0.3); }
 .tile-super .tile-inner { background: #3c3a32; color: #f9f6f2; font-size: calc(var(--cell) * 0.26); }
 
 .game-over {
@@ -271,6 +273,7 @@ body {
         border-radius: 8px;
         font-size: 32px;
         cursor: pointer;
+        touch-action: manipulation;
     }
 
     .up {
@@ -315,7 +318,7 @@ body {
         flex-wrap: wrap;
     }
 
-    .btn {
+    .buttons .btn {
         flex: 1;
         padding: 10px 8px;
         font-size: 14px;

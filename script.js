@@ -31,7 +31,7 @@ function setPosition(tile, r, c) {
 
 function addTile(r, c, value, type) {
     const el = document.createElement('div');
-    el.className = 'tile tile-' + (value > 2048 ? 'super' : value);
+    el.className = 'tile tile-' + (value > 8192 ? 'super' : value);
     if (type) el.classList.add('tile-' + type);
 
     const inner = document.createElement('div');
@@ -245,7 +245,7 @@ document.addEventListener('keydown', e => {
         ArrowLeft: 'left',
         ArrowRight: 'right'
     };
-    if (keys[e.key] && leadersModal.classList.contains('hidden')) {
+    if (keys[e.key] && !gameOver && leadersModal.classList.contains('hidden')) {
         e.preventDefault();
         move(keys[e.key]);
     }
@@ -281,13 +281,13 @@ function renderLeaders() {
     leadersBody.innerHTML = '';
 
     if (leaders.length === 0) {
-        leadersBody.innerHTML = '<tr><td colspan="4">Пока нет рекордов</td></tr>';
+        leadersBody.innerHTML = '<tr><td colspan="3">Пока нет рекордов</td></tr>';
         return;
     }
 
-    leaders.forEach((item, i) => {
+    leaders.forEach(item => {
         const row = document.createElement('tr');
-        const cells = [i + 1, item.name, item.score, new Date(item.date).toLocaleString('ru-RU')];
+        const cells = [item.name, item.score, new Date(item.date).toLocaleString('ru-RU')];
         cells.forEach(text => {
             const td = document.createElement('td');
             td.textContent = text;
