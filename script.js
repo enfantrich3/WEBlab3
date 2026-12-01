@@ -29,9 +29,10 @@ function setPosition(tile, r, c) {
     tile.el.style.setProperty('--y', r);
 }
 
-function addTile(r, c, value) {
+function addTile(r, c, value, type) {
     const el = document.createElement('div');
     el.className = 'tile tile-' + (value > 2048 ? 'super' : value);
+    if (type) el.classList.add('tile-' + type);
 
     const inner = document.createElement('div');
     inner.className = 'tile-inner';
@@ -59,7 +60,7 @@ function addRandomTiles(count) {
     for (let i = 0; i < count && empty.length > 0; i++) {
         const index = Math.floor(Math.random() * empty.length);
         const [r, c] = empty.splice(index, 1)[0];
-        addTile(r, c, Math.random() < 0.9 ? 2 : 4);
+        addTile(r, c, Math.random() < 0.9 ? 2 : 4, 'new');
     }
 }
 
@@ -208,8 +209,11 @@ function move(dir) {
                 setPosition(item.sources[0], r, c);
                 grid[r][c] = item.sources[0];
             } else {
-                item.sources.forEach(tile => tile.el.remove());
-                addTile(r, c, item.value);
+                item.sources.forEach(tile => {
+                    setPosition(tile, r, c);
+                    setTimeout(() => tile.el.remove(), 150);
+                });
+                addTile(r, c, item.value, 'merged');
             }
         });
     }
